@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="fr" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Physique Seconde - Exercices</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    .animate-pulse-once {
+      animation: pulse 0.3s ease-in-out;
+    }
+    .animate-shake {
+      animation: shake 0.3s ease-in-out;
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.6;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full overflow-auto">
+  <div id="app" class="min-h-full w-full relative overflow-hidden" style="background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);"><!-- Stars background -->
+   <div id="stars" class="absolute inset-0 overflow-hidden pointer-events-none"></div><!-- Main content -->
+   <div class="relative z-10 w-full min-h-full flex flex-col items-center justify-center p-6"><!-- Header -->
+    <header class="text-center mb-8 animate-fade-in">
+     <h1 id="main-title" class="text-4xl md:text-5xl font-bold text-white mb-2" style="text-shadow: 0 0 30px rgba(139, 92, 246, 0.5);">🚀 Physique Seconde</h1>
+     <p class="text-purple-300 text-lg">Entraînement aux calculs de mécanique</p>
+    </header><!-- Mode Selection -->
+    <div id="mode-selection" class="w-full max-w-2xl">
+     <div class="grid md:grid-cols-2 gap-6"><!-- Weight Mode Card --> <button onclick="startWeightMode()" class="group relative bg-gradient-to-br from-indigo-600/30 to-purple-600/30 backdrop-blur-sm border border-purple-500/30 rounded-2xl p-6 text-left transition-all duration-300 hover:scale-105 hover:border-purple-400/50 hover:shadow-lg hover:shadow-purple-500/20">
+       <div class="text-5xl mb-4">
+        👩‍🚀
+       </div><h2 id="weight-mode-btn" class="text-xl font-semibold text-white mb-2">Calcul de Poids</h2><p class="text-purple-200/80 text-sm">Maîtrisez la formule P = m × g sur différents astres du système solaire</p>
+       <div class="absolute bottom-4 right-4 text-purple-400 group-hover:translate-x-1 transition-transform">
+        →
+       </div></button> <!-- Gravity Mode Card --> <button onclick="startGravityMode()" class="group relative bg-gradient-to-br from-orange-600/30 to-red-600/30 backdrop-blur-sm border border-orange-500/30 rounded-2xl p-6 text-left transition-all duration-300 hover:scale-105 hover:border-orange-400/50 hover:shadow-lg hover:shadow-orange-500/20">
+       <div class="text-5xl mb-4">
+        🪐
+       </div><h2 id="gravity-mode-btn" class="text-xl font-semibold text-white mb-2">Force Gravitationnelle</h2><p class="text-orange-200/80 text-sm">Calculez l'attraction entre les astres avec 
+       <math>
+            <msub> 
+               <mi>F</mi>
+               <mn> <FONT size="1pt">A/B</FONT> </mn>
+            </msub>
+            <mo>=</mo>
+            <mi>G</mi>
+            <mo>×</mo>
+            <mfrac>
+                <mrow>
+                    <msub>
+                        <mi>m</mi>
+                        <mn><FONT size="1pt">A</FONT></mn>
+                    </msub>
+                    <mo>×</mo>
+                    <msub>
+                        <mi>m</mi>
+                        <mn><FONT size="1pt">B</FONT></mn>
+                    </msub>
+                </mrow>
+                <mrow>
+                    <mi>d</mi>
+                    <mi>²</mi>
+                </mrow>
+            </mfrac>
+        </math>    
+        </p>
+       <div class="absolute bottom-4 right-4 text-orange-400 group-hover:translate-x-1 transition-transform">
+        →
+       </div></button>
+     </div>
+    </div><!-- Exercise Container -->
+    <div id="exercise-container" class="hidden w-full max-w-2xl animate-fade-in"><!-- Exercise Card -->
+     <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 md:p-8"><!-- Exercise Header -->
+      <div class="flex items-center justify-between mb-6"><button onclick="goHome()" class="flex items-center gap-2 text-purple-300 hover:text-white transition-colors"> <span>←</span> <span>Retour</span> </button>
+       <div class="flex items-center gap-4">
+        <div class="text-white/60 text-sm">
+         Score: <span id="score" class="font-semibold text-white">0</span>/<span id="total">0</span>
+        </div>
+       </div>
+      </div><!-- Exercise Title -->
+      <h2 id="exercise-title" class="text-2xl font-bold text-white mb-6 flex items-center gap-3"><span id="exercise-icon">👩‍🚀</span> <span id="exercise-mode-title">Calcul de Poids</span></h2><!-- Problem Statement -->
+      <div id="problem-statement" class="bg-black/20 rounded-xl p-5 mb-6 border border-white/10">
+       <p id="problem-text" class="text-white leading-relaxed"></p>
+       <div id="given-data" class="mt-4 space-y-2"></div>
+     
+     
+      </div>
+        <!-- bulle de la formule de maths : coller la ligne ci-dessous dans le <div X >  à la place du X -->
+          <!-- id="formula-reminder" class="bg-purple-500/20 rounded-xl p-4 mb-6 border border-purple-500/30"
+      <div >
+          <!-- bulle de la formule de maths -->
+      <!--<p class="text-purple-200 text-sm mb-1">Formule à utiliser : <math>
+            <msub> 
+               <mi>F</mi>
+               <mn> <FONT size="1pt">A/B</FONT> </mn>
+            </msub>
+            <mo>=</mo>
+            <mi>G</mi>
+            <mo>×</mo>
+            <mfrac>
+                <mrow>
+                    <msub>
+                        <mi>m</mi>
+                        <mn><FONT size="1pt">A</FONT></mn>
+                    </msub>
+                    <mo>×</mo>
+                    <msub>
+                        <mi>m</mi>
+                        <mn><FONT size="1pt">B</FONT></mn>
+                    </msub>
+                </mrow>
+                <mrow>
+                    <mi>d</mi>
+                    <mi>²</mi>
+                </mrow>
+            </mfrac>
+        </math></p> -->
+       <p id="formula" class="text-white font-semibold mono text-lg"></p>
+      </div><!-- Answer Input -->
+      <div id="answer-section" class="space-y-4"><label class="block text-white/80 text-sm font-medium" id="answer-label">Votre réponse :</label> <!-- Simple answer input -->
+       <div id="simple-answer" class="flex gap-3 items-center"><input type="number" id="answer-input" step="any" class="flex-1 bg-white/10 border border-white/30 rounded-xl px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-400/30 mono" placeholder="Entrez votre réponse"> <span id="unit" class="text-white/60 mono">N</span>
+       </div><!-- Scientific notation input -->
+       <div id="scientific-answer" class="hidden space-y-3">
+        <div class="flex items-center gap-2 flex-wrap"><span class="text-white/80">F =</span> <input type="number" id="mantissa-input" step="any" class="w-24 bg-white/10 border border-white/30 rounded-xl px-3 py-2 text-white placeholder-white/40 focus:outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 mono text-center" placeholder="0.00"> <span class="text-white/80">×</span> <span class="text-white/80">10</span> <input type="number" id="exponent-input" class="w-16 bg-white/10 border border-white/30 rounded-xl px-3 py-2 text-white placeholder-white/40 focus:outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 mono text-center" placeholder="0"> <span class="text-white/60 mono">N</span>
+        </div>
+        <p class="text-white/50 text-xs">Notation scientifique : mantisse (valeur de devant) entre 1 et 10</p>
+       </div>
+      </div><!-- Submit Button --> <button id="submit-btn" onclick="checkAnswer()" class="w-full mt-6 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold py-4 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/30"> Vérifier ma réponse </button> <!-- Feedback -->
+      <div id="feedback" class="hidden mt-6 rounded-xl p-5 border">
+       <div class="flex items-start gap-3"><span id="feedback-icon" class="text-2xl"></span>
+        <div>
+         <p id="feedback-title" class="font-semibold text-lg"></p>
+         <p id="feedback-text" class="text-sm mt-1 opacity-80"></p>
+        </div>
+       </div>
+      </div><!-- Next Button --> <button id="next-btn" onclick="nextExercise()" class="hidden w-full mt-4 bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold py-4 rounded-xl transition-all duration-300"> Exercice suivant → </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Configuration
+    const defaultConfig = {
+      app_title: 'Physique Seconde',
+      weight_mode_title: 'Calcul de Poids',
+      gravity_mode_title: 'Force Gravitationnelle',
+      primary_color: '#8b5cf6',
+      secondary_color: '#302b63',
+      text_color: '#ffffff',
+      accent_color: '#f97316',
+      surface_color: '#1a1a2e'
+    };
+
+    let config = { ...defaultConfig };
+
+    // Data Banks
+    const objects = [
+      { name: 'd\'un stylo', mass: 0.015 },
+      { name: 'd\'un smartphone', mass: 0.2 },
+      { name: 'd\'un livre', mass: 0.5 },
+      { name: 'd\'une bouteille d\'eau pleine', mass: 1 },
+      { name: 'd\'un ordinateur portable', mass: 2.5 },
+      { name: 'd\'un sac à dos chargé', mass: 8 },
+      { name: 'd\'une chaise', mass: 5 },
+      { name: 'd\'un vélo', mass: 12 },
+      { name: 'd\'un téléviseur', mass: 15 },
+      { name: 'd\'une personne adulte', mass: 70 },
+      { name: 'd\'un réfrigérateur', mass: 80 },
+      { name: 'd\'une moto', mass: 200 },
+      { name: 'd\'un piano', mass: 300 },
+      { name: 'd\'une petite voiture', mass: 1200 },
+      { name: 'd\'un SUV (grosse voiture)', mass: 2000 }
+    ];
+
+    const rockyBodies = [
+      { name: 'la Terre', g: 9.81 },
+      { name: 'la Lune', g: 1.62 },
+      { name: 'Mercure', g: 3.70 },
+      { name: 'Vénus', g: 8.87 },
+      { name: 'Mars', g: 3.72 }
+    ];
+
+    // Celestial bodies for gravitational force
+    const celestialBodies = {
+      sun: { name: 'le Soleil', mass: 1.989e30 },
+      planets: [
+        { name: 'Mercure', mass: 3.285e23, distanceFromSun: 5.79e10 },
+        { name: 'Vénus', mass: 4.867e24, distanceFromSun: 1.082e11 },
+        { name: 'la Terre', mass: 5.972e24, distanceFromSun: 1.496e11 },
+        { name: 'Mars', mass: 6.39e23, distanceFromSun: 2.279e11 },
+        { name: 'Jupiter', mass: 1.898e27, distanceFromSun: 7.785e11 },
+        { name: 'Saturne', mass: 5.683e26, distanceFromSun: 1.432e12 },
+        { name: 'Uranus', mass: 8.681e25, distanceFromSun: 2.867e12 },
+        { name: 'Neptune', mass: 1.024e26, distanceFromSun: 4.515e12 }
+      ],
+      moons: [
+        { name: 'la Lune', mass: 7.342e22, planet: 'la Terre', distance: 3.844e8 },
+        { name: 'Phobos', mass: 1.0659e16, planet: 'Mars', distance: 9.376e6 },
+        { name: 'Déimos', mass: 1.4762e15, planet: 'Mars', distance: 2.346e7 },
+        { name: 'Io', mass: 8.932e22, planet: 'Jupiter', distance: 4.217e8 },
+        { name: 'Europe', mass: 4.8e22, planet: 'Jupiter', distance: 6.709e8 },
+        { name: 'Ganymède', mass: 1.4819e23, planet: 'Jupiter', distance: 1.0704e9 },
+        { name: 'Callisto', mass: 1.0759e23, planet: 'Jupiter', distance: 1.8827e9 },
+        { name: 'Titan', mass: 1.3452e23, planet: 'Saturne', distance: 1.2218e9 },
+        { name: 'Encelade', mass: 1.08e20, planet: 'Saturne', distance: 2.38e8 },
+        { name: 'Miranda', mass: 6.59e19, planet: 'Uranus', distance: 1.299e8 },
+        { name: 'Titania', mass: 3.527e21, planet: 'Uranus', distance: 4.363e8 },
+        { name: 'Triton', mass: 2.14e22, planet: 'Neptune', distance: 3.548e8 }
+      ]
+    };
+
+    const G = 6.674e-11; // Gravitational constant
+
+    // Game state
+    let currentMode = null;
+    let score = 0;
+    let total = 0;
+    let currentAnswer = 0;
+    let currentExponent = 0;
+
+    // Initialize stars
+    function createStars() {
+      const starsContainer = document.getElementById('stars');
+      starsContainer.innerHTML = '';
+      for (let i = 0; i < 100; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.width = Math.random() * 3 + 1 + 'px';
+        star.style.height = star.style.width;
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = Math.random() * 2 + 's';
+        starsContainer.appendChild(star);
+      }
+    }
+
+    // Mode functions
+    function startWeightMode() {
+      currentMode = 'weight';
+      score = 0;
+      total = 0;
+      showExercise();
+      generateWeightExercise();
+    }
+
+    function startGravityMode() {
+      currentMode = 'gravity';
+      score = 0;
+      total = 0;
+      showExercise();
+      generateGravityExercise();
+    }
+
+    function showExercise() {
+      document.getElementById('mode-selection').classList.add('hidden');
+      document.getElementById('exercise-container').classList.remove('hidden');
+      document.getElementById('exercise-container').classList.add('animate-fade-in');
+    }
+
+    function goHome() {
+      document.getElementById('mode-selection').classList.remove('hidden');
+      document.getElementById('exercise-container').classList.add('hidden');
+      currentMode = null;
+    }
+
+    function generateWeightExercise() {
+      const obj = objects[Math.floor(Math.random() * objects.length)];
+      const body = rockyBodies[Math.floor(Math.random() * rockyBodies.length)];
+      const askForWeight = Math.random() > 0.3;
+
+      document.getElementById('exercise-icon').textContent = '👩‍🚀';
+      document.getElementById('exercise-mode-title').textContent = config.weight_mode_title || defaultConfig.weight_mode_title;
+      //document.getElementById('formula').textContent = 'P = m × g';       Pour mettre le mémo de la formule
+      
+      document.getElementById('simple-answer').classList.remove('hidden');
+      document.getElementById('scientific-answer').classList.add('hidden');
+
+      let problemText, givenDataHTML;
+
+      if (askForWeight) {
+        problemText = `Calculez le poids ${obj.name} à la surface de ${body.name}.`;
+        givenDataHTML = `
+          <div class="flex items-center gap-2 text-purple-200">
+            <span class="text-purple-400">•</span>
+            <span>Masse m = <span class="mono font-semibold text-white">${obj.mass}</span> kg</span>
+          </div>
+          <div class="flex items-center gap-2 text-purple-200">
+            <span class="text-purple-400">•</span>
+            <span>Intensité de pesanteur g = <span class="mono font-semibold text-white">${body.g}</span> N·kg⁻¹</span>
+          </div>
+        `;
+        currentAnswer = obj.mass * body.g;
+        document.getElementById('unit').textContent = 'N';
+        document.getElementById('answer-label').textContent = 'Valeur du poids P (en N) :';
+      } else {
+        const weight = Math.round(obj.mass * body.g * 100) / 100;
+        problemText = `Un objet pèse ${weight} N à la surface de ${body.name}. Calculez sa masse.`;
+        givenDataHTML = `
+          <div class="flex items-center gap-2 text-purple-200">
+            <span class="text-purple-400">•</span>
+            <span>Poids P = <span class="mono font-semibold text-white">${weight}</span> N</span>
+          </div>
+          <div class="flex items-center gap-2 text-purple-200">
+            <span class="text-purple-400">•</span>
+            <span>Intensité de pesanteur g = <span class="mono font-semibold text-white">${body.g}</span> N·kg⁻¹</span>
+          </div>
+        `;
+        currentAnswer = weight / body.g;
+        document.getElementById('unit').textContent = 'kg';
+        document.getElementById('answer-label').textContent = 'Valeur de la masse m (en kg) :';
+      }
+
+      document.getElementById('problem-text').textContent = problemText;
+      document.getElementById('given-data').innerHTML = givenDataHTML;
+      
+      resetAnswerUI();
+    }
+
+    function generateGravityExercise() {
+      document.getElementById('exercise-icon').textContent = '🪐';
+      document.getElementById('exercise-mode-title').textContent = config.gravity_mode_title || defaultConfig.gravity_mode_title;
+      //document.getElementById('formula').textContent = 'F = G × m₁ × m₂ / d²'; pour afficher la formule prévue par l'IA
+      
+      document.getElementById('simple-answer').classList.add('hidden');
+      document.getElementById('scientific-answer').classList.remove('hidden');
+      document.getElementById('answer-label').textContent = 'Valeur de la force F (en N) :';
+
+      const exerciseType = Math.random() > 0.5 ? 'sun-planet' : 'planet-moon';
+      
+      let body1, body2, distance, problemText, givenDataHTML;
+
+      if (exerciseType === 'sun-planet') {
+        const planet = celestialBodies.planets[Math.floor(Math.random() * celestialBodies.planets.length)];
+        body1 = celestialBodies.sun;
+        body2 = planet;
+        distance = planet.distanceFromSun;
+        
+        problemText = `Calculez la force d'attraction gravitationnelle exercée par ${body1.name} sur ${body2.name}.`;
+        givenDataHTML = `
+          <div class="flex items-center gap-2 text-orange-200">
+            <span class="text-orange-400">•</span>
+            <span>Masse du Soleil M = <span class="mono font-semibold text-white">${formatScientific(body1.mass)}</span> kg</span>
+          </div>
+          <div class="flex items-center gap-2 text-orange-200">
+            <span class="text-orange-400">•</span>
+            <span>Masse de ${body2.name} m = <span class="mono font-semibold text-white">${formatScientific(body2.mass)}</span> kg</span>
+          </div>
+          <div class="flex items-center gap-2 text-orange-200">
+            <span class="text-orange-400">•</span>
+            <span>Distance d = <span class="mono font-semibold text-white">${formatScientific(distance)}</span> m</span>
+          </div>
+          <div class="flex items-center gap-2 text-orange-200">
+            <span class="text-orange-400">•</span>
+            <span>G = <span class="mono font-semibold text-white">6,674 × 10⁻¹¹</span> N·m²·kg⁻²</span>
+          </div>
+        `;
+      } else {
+        const moon = celestialBodies.moons[Math.floor(Math.random() * celestialBodies.moons.length)];
+        const planet = celestialBodies.planets.find(p => p.name === moon.planet);
+        body1 = planet;
+        body2 = moon;
+        distance = moon.distance;
+        
+        problemText = `Calculez la force d'attraction gravitationnelle exercée par ${body1.name} sur son satellite  ${body2.name}.`;
+        givenDataHTML = `
+          <div class="flex items-center gap-2 text-orange-200">
+            <span class="text-orange-400">•</span>
+            <span>Masse de ${body1.name} M = <span class="mono font-semibold text-white">${formatScientific(body1.mass)}</span> kg</span>
+          </div>
+          <div class="flex items-center gap-2 text-orange-200">
+            <span class="text-orange-400">•</span>
+            <span>Masse de ${body2.name} m = <span class="mono font-semibold text-white">${formatScientific(body2.mass)}</span> kg</span>
+          </div>
+          <div class="flex items-center gap-2 text-orange-200">
+            <span class="text-orange-400">•</span>
+            <span>Distance d = <span class="mono font-semibold text-white">${formatScientific(distance)}</span> m</span>
+          </div>
+          <div class="flex items-center gap-2 text-orange-200">
+            <span class="text-orange-400">•</span>
+            <span>G = <span class="mono font-semibold text-white">6,674 × 10⁻¹¹</span> N·m²·kg⁻²</span>
+          </div>
+        `;
+      }
+
+      const force = G * body1.mass * body2.mass / (distance * distance);
+      currentAnswer = force;
+      
+      // Calculate expected exponent
+      const expValue = Math.floor(Math.log10(force));
+      currentExponent = expValue;
+
+      document.getElementById('problem-text').textContent = problemText;
+      document.getElementById('given-data').innerHTML = givenDataHTML;
+      
+      resetAnswerUI();
+    }
+
+    function formatScientific(num) {
+      const exp = Math.floor(Math.log10(Math.abs(num)));
+      const mantissa = num / Math.pow(10, exp);
+      return `${mantissa.toFixed(3).replace('.', ',')} × 10<sup>${exp}</sup>`;
+    }
+
+    function resetAnswerUI() {
+      document.getElementById('answer-input').value = '';
+      document.getElementById('mantissa-input').value = '';
+      document.getElementById('exponent-input').value = '';
+      document.getElementById('feedback').classList.add('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
+      document.getElementById('submit-btn').classList.remove('hidden');
+      document.getElementById('submit-btn').disabled = false;
+      document.getElementById('score').textContent = score;
+      document.getElementById('total').textContent = total;
+    }
+
+    function checkAnswer() {
+      let userAnswer;
+      let isCorrect = false;
+      
+      if (currentMode === 'weight') {
+        userAnswer = parseFloat(document.getElementById('answer-input').value);
+        if (isNaN(userAnswer)) {
+          showFeedback(false, 'Veuillez entrer une valeur numérique.');
+          return;
+        }
+        // Allow 5% tolerance
+        const tolerance = Math.abs(currentAnswer * 0.05);
+        isCorrect = Math.abs(userAnswer - currentAnswer) <= tolerance;
+      } else {
+        const mantissa = parseFloat(document.getElementById('mantissa-input').value);
+        const exponent = parseInt(document.getElementById('exponent-input').value);
+        
+        if (isNaN(mantissa) || isNaN(exponent)) {
+          showFeedback(false, 'Veuillez remplir les deux champs (mantisse et exposant).');
+          return;
+        }
+        
+        userAnswer = mantissa * Math.pow(10, exponent);
+        // Allow 10% tolerance for gravitational calculations
+        const tolerance = Math.abs(currentAnswer * 0.10);
+        isCorrect = Math.abs(userAnswer - currentAnswer) <= tolerance;
+      }
+
+      total++;
+      if (isCorrect) {
+        score++;
+        showFeedback(true);
+      } else {
+        showFeedback(false);
+      }
+
+      document.getElementById('score').textContent = score;
+      document.getElementById('total').textContent = total;
+      document.getElementById('submit-btn').classList.add('hidden');
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function showFeedback(correct, customMessage = null) {
+      const feedback = document.getElementById('feedback');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackText = document.getElementById('feedback-text');
+
+      feedback.classList.remove('hidden', 'bg-green-500/20', 'border-green-500/50', 'bg-red-500/20', 'border-red-500/50');
+
+      if (correct) {
+        feedback.classList.add('bg-green-500/20', 'border-green-500/50', 'animate-pulse-once');
+        feedbackIcon.textContent = '✅';
+        feedbackTitle.textContent = 'Excellent !';
+        feedbackTitle.className = 'font-semibold text-lg text-green-300';
+        feedbackText.textContent = 'Votre réponse est correcte. Continuez comme ça !';
+        feedbackText.className = 'text-sm mt-1 text-green-200/80';
+      } else {
+        feedback.classList.add('bg-red-500/20', 'border-red-500/50', 'animate-shake');
+        feedbackIcon.textContent = '❌';
+        feedbackTitle.textContent = customMessage ? 'Attention' : 'Pas tout à fait...';
+        feedbackTitle.className = 'font-semibold text-lg text-red-300';
+        
+        if (customMessage) {
+          feedbackText.textContent = customMessage;
+        } else {
+          let correctAnswerText;
+          if (currentMode === 'weight') {
+            correctAnswerText = `${currentAnswer.toFixed(2)}`;
+          } else {
+            const exp = Math.floor(Math.log10(currentAnswer));
+            const mantissa = currentAnswer / Math.pow(10, exp);
+            correctAnswerText = `${mantissa.toFixed(2)} × 10^${exp}`;
+          }
+          feedbackText.textContent = `La réponse attendue était environ ${correctAnswerText}. Réessayez avec le prochain exercice !`;
+        }
+        feedbackText.className = 'text-sm mt-1 text-red-200/80';
+      }
+    }
+
+    function nextExercise() {
+      if (currentMode === 'weight') {
+        generateWeightExercise();
+      } else {
+        generateGravityExercise();
+      }
+    }
+
+    // SDK Integration
+    async function onConfigChange(newConfig) {
+      config = { ...defaultConfig, ...newConfig };
+      
+      const mainTitle = document.getElementById('main-title');
+      mainTitle.innerHTML = `🚀 ${config.app_title || defaultConfig.app_title}`;
+      
+      document.getElementById('weight-mode-btn').textContent = config.weight_mode_title || defaultConfig.weight_mode_title;
+      document.getElementById('gravity-mode-btn').textContent = config.gravity_mode_title || defaultConfig.gravity_mode_title;
+      
+      if (currentMode === 'weight') {
+        document.getElementById('exercise-mode-title').textContent = config.weight_mode_title || defaultConfig.weight_mode_title;
+      } else if (currentMode === 'gravity') {
+        document.getElementById('exercise-mode-title').textContent = config.gravity_mode_title || defaultConfig.gravity_mode_title;
+      }
+
+      // Apply colors
+      document.getElementById('app').style.background = `linear-gradient(135deg, ${config.surface_color || defaultConfig.surface_color} 0%, ${config.secondary_color || defaultConfig.secondary_color} 50%, ${config.surface_color || defaultConfig.surface_color} 100%)`;
+    }
+
+    function mapToCapabilities(cfg) {
+      return {
+        recolorables: [
+          {
+            get: () => cfg.secondary_color || defaultConfig.secondary_color,
+            set: (v) => { cfg.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+          },
+          {
+            get: () => cfg.surface_color || defaultConfig.surface_color,
+            set: (v) => { cfg.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+          },
+          {
+            get: () => cfg.text_color || defaultConfig.text_color,
+            set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+          },
+          {
+            get: () => cfg.primary_color || defaultConfig.primary_color,
+            set: (v) => { cfg.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+          },
+          {
+            get: () => cfg.accent_color || defaultConfig.accent_color,
+            set: (v) => { cfg.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(cfg) {
+      return new Map([
+        ['app_title', cfg.app_title || defaultConfig.app_title],
+        ['weight_mode_title', cfg.weight_mode_title || defaultConfig.weight_mode_title],
+        ['gravity_mode_title', cfg.gravity_mode_title || defaultConfig.gravity_mode_title]
+      ]);
+    }
+
+    // Initialize
+    createStars();
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    // Enter key support
+    document.getElementById('answer-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') checkAnswer();
+    });
+    document.getElementById('mantissa-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') checkAnswer();
+    });
+    document.getElementById('exponent-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') checkAnswer();
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cacb7356057d131',t:'MTc3MDU3MDM2Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
